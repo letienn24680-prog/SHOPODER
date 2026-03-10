@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHOPCODER.COM - Chuyên Code Chất Lượng</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root { --neon: #00d2ff; --pink: #ff3366; --bg: #020b16; --glass: rgba(10, 25, 47, 0.95); --gold: #ffd700; --green: #00ff88; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: white; }
+
+        /* THÔNG BÁO WEB */
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); }
+        .modal-content { background: var(--glass); border: 2px solid var(--neon); margin: 15% auto; padding: 25px; width: 90%; max-width: 380px; border-radius: 20px; text-align: center; }
+        
+        /* NAVBAR & SIDEBAR */
+        nav { background: var(--glass); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; border-bottom: 2px solid var(--neon); position: fixed; top: 0; width: 100%; z-index: 1000; }
+        .main-container { padding-top: 90px; padding-bottom: 30px; padding-left: 15px; padding-right: 15px; }
+
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1500; background: rgba(0,0,0,0.6); }
+        .sidebar { position: fixed; left: -300px; top: 0; width: 280px; height: 100%; background: #050f1a; border-right: 2px solid var(--neon); transition: 0.3s; z-index: 2000; padding: 60px 20px; }
+        .sidebar.active { left: 0; }
+        .sd-item { padding: 15px; border-bottom: 1px solid #111; cursor: pointer; color: #ccc; display: block; text-decoration: none; }
+
+        /* Tên Shop Neon */
+        .shop-name { text-align: center; color: var(--neon); margin-bottom: 25px; font-size: 32px; font-weight: 800; text-shadow: 0 0 15px var(--neon); letter-spacing: 2px; }
+
+        /* COMPONENTS */
+        .rank-box { background: white; border-radius: 15px; padding: 15px; border: 1px solid #ddd; margin-bottom: 20px; color: #333; }
+        .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .rank-val { background: #ff3366; color: white; padding: 3px 10px; border-radius: 5px; font-weight: bold; }
+
+        /* AUTH BOX */
+        #authBox { display: flex; justify-content: center; align-items: center; min-height: 100vh; position: fixed; width: 100%; z-index: 8000; background: var(--bg); }
+        .auth-card { width: 360px; padding: 30px; background: var(--glass); border: 2px solid var(--neon); border-radius: 20px; text-align: center; display: none; }
+        .auth-card.active { display: block; }
+        .input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid #333; color: white; border-radius: 8px; margin-bottom: 12px; outline: none; }
+        .btn { background: linear-gradient(45deg, var(--neon), #3a7bd5); border: none; padding: 12px; width: 100%; color: white; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+
+        /* ADMIN SECTION */
+        .admin-section { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+    <div id="msgModal" class="modal">
+        <div class="modal-content">
+            <h3 id="mTitle" style="color:var(--neon)">HỆ THỐNG</h3>
+            <p id="mBody" style="margin:20px 0; font-size: 14px;"></p>
+            <button class="btn" style="width: 80px;" onclick="closeModal('msgModal')">ĐÓNG</button>
+        </div>
+    </div>
+
+    <div id="authBox">
+        <div id="lForm" class="auth-card active">
+            <h2 style="color:var(--neon)">ĐĂNG NHẬP</h2>
+            <input type="text" id="lUser" placeholder="Tên tài khoản" class="input" style="margin-top:20px">
+            <div style="position:relative">
+                <input type="password" id="lPass" placeholder="Mật khẩu" class="input">
+                <span style="position:absolute; right:15px; top:12px; cursor:pointer" onclick="togglePass('lPass')">👁️</span>
+            </div>
+            <div style="text-align:left; font-size:12px; margin-bottom:15px">
+                <input type="checkbox" id="lRem"> Ghi nhớ đăng nhập
+            </div>
+            <button class="btn" onclick="handleLogin()">VÀO CỬA HÀNG</button>
+            <p style="margin-top:15px; font-size:12px;">
+                <span onclick="toggleAuth('rForm')" style="color:var(--neon); cursor:pointer">Đăng ký mới</span> | 
+                <span onclick="toggleAuth('fForm')" style="color:var(--pink); cursor:pointer">Quên mật khẩu?</span>
+            </p>
+        </div>
+
+        <div id="rForm" class="auth-card">
+            <h2 style="color:var(--green)">ĐĂNG KÝ</h2>
+            <input type="text" id="rUser" placeholder="Tên tài khoản" class="input" style="margin-top:20px">
+            <input type="email" id="rEmail" placeholder="Gmail nhận OTP" class="input">
+            <input type="password" id="rPass" placeholder="Mật khẩu (>8 ký tự, có Hoa, thường, @#$%)" class="input">
+            <button class="btn" style="background:var(--green); color:black" onclick="handleRegister()">TẠO TÀI KHOẢN</button>
+            <p onclick="toggleAuth('lForm')" style="margin-top:15px; cursor:pointer; font-size:12px;">Quay lại</p>
+        </div>
+
+        <div id="fForm" class="auth-card">
+            <h2 style="color:var(--gold)">KHÔI PHỤC</h2>
+            <div id="fStep1">
+                <input type="text" id="fUser" placeholder="Tên tài khoản" class="input" style="margin-top:20px">
+                <input type="email" id="fEmail" placeholder="Gmail đăng ký" class="input">
+                <button class="btn" style="background:var(--gold); color:black" onclick="sendOTP()">GỬI MÃ OTP</button>
+            </div>
+            <div id="fStep2" style="display:none">
+                <input type="text" id="fOtp" placeholder="Mã OTP" class="input">
+                <input type="password" id="fNewPass" placeholder="Mật khẩu mới" class="input">
+                <button class="btn" onclick="verifyForgot()">CẬP NHẬT</button>
+            </div>
+            <p onclick="toggleAuth('lForm')" style="margin-top:15px; cursor:pointer; font-size:12px;">Hủy</p>
+        </div>
+    </div>
+
+    <div id="mainWeb" style="display:none;">
+        <nav>
+            <div style="font-size:24px; cursor:pointer;" onclick="openSidebar()">☰</div>
+            <div style="flex:1; margin:0 15px; max-width:400px">
+                <input type="text" id="pSearch" placeholder="Tìm sản phẩm..." style="width:100%; padding:10px; border-radius:20px; border:1px solid #333; background:rgba(255,255,255,0.05); color:white;" onkeyup="searchProduct()">
+            </div>
+            <div style="text-align:right">
+                <div id="uNameTop" style="font-weight:bold; color:var(--neon); font-size:12px">N/A</div>
+                <div style="font-size:11px; color:var(--gold)"><span id="uBalTop">0</span>đ | <span onclick="showPage('napPage')" style="color:var(--pink); cursor:pointer">NẠP</span></div>
+            </div>
+        </nav>
+
+        <div id="overlay" onclick="closeSidebar()"></div>
+        <div id="sidebar" class="sidebar">
+            <div style="margin-bottom:20px; border-bottom:1px solid #333; padding-bottom:15px;">
+                <p id="sdUser" style="font-weight:bold; color:var(--neon)"></p>
+                <p id="sdEmail" style="font-size:11px; color:#888"></p>
+                <p id="sdPhone" style="font-size:11px; color:#888"></p>
+            </div>
+            <a class="sd-item" onclick="showPage('homePage')">🏠 TRANG CHỦ</a>
+            <a class="sd-item" onclick="showPage('profilePage')">👤 TRANG CÁ NHÂN</a>
+            <a class="sd-item" onclick="showPage('histPage')">📜 LỊCH SỬ</a>
+            <a id="adminBtn" class="sd-item" style="display:none; color:var(--pink)" onclick="showPage('adminPage')">⚡ QUẢN TRỊ VIÊN</a>
+            <a class="sd-item" onclick="logout()" style="color:red; margin-top:20px">🚪 ĐĂNG XUẤT</a>
+        </div>
+
+        <div class="main-container">
+            <div id="homePage" class="page">
+                <h1 class="shop-name">SHOPCODER.COM</h1>
+
+                <div class="rank-box">
+                    <h4 style="margin-bottom:10px; font-size:14px; color:#0044ff">🏆 BẢNG XẾP HẠNG NẠP THẺ</h4>
+                    <div id="rankContainer">
+                        <p style="font-size:12px; color:#888; text-align:center">Đang cập nhật dữ liệu...</p>
+                    </div>
+                    <button class="btn" style="margin-top:10px; font-size:12px" onclick="showPage('napPage')">Nạp thẻ ngay</button>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-bottom:15px">
+                    <button id="btnP" class="btn" style="flex:1" onclick="filterType('paid')">SẢN PHẨM TRẢ PHÍ</button>
+                    <button id="btnF" class="btn" style="flex:1; background:none; border:1px solid var(--neon)" onclick="filterType('free')">SẢN PHẨM FREE</button>
+                </div>
+                <div id="productGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:10px;"></div>
+            </div>
+
+            <div id="profilePage" class="page" style="display:none">
+                <h3>👤 THÔNG TIN CÁ NHÂN</h3>
+                <div class="admin-section" style="margin-top:15px">
+                    <p>Tên: <b id="prUser"></b></p>
+                    <p>Số dư: <b id="prBal" style="color:var(--gold)">0đ</b></p>
+                    <p>Chức vụ: <b id="prRole"></b></p>
+                    <hr style="margin:15px 0; opacity:0.1">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                        <span>Gmail: <span id="prEmail"></span></span>
+                        <div style="display:flex; gap:5px">
+                            <input type="text" id="upEmail" placeholder="Mới" style="width:70px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white">
+                            <button class="btn" style="width:auto; padding:5px 10px; margin:0" onclick="updateInfo('email')">SỬA</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <span>SĐT: <span id="prPhone"></span></span>
+                        <div style="display:flex; gap:5px">
+                            <input type="text" id="upPhone" placeholder="Mới" style="width:70px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white">
+                            <button class="btn" style="width:auto; padding:5px 10px; margin:0" onclick="updateInfo('phone')">SỬA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminPage" class="page" style="display:none">
+                <h3 style="color:var(--pink)">⚡ HỆ THỐNG QUẢN TRỊ</h3>
+                <div class="admin-section">
+                    <h4>💰 DUYỆT NẠP TIỀN</h4>
+                    <div id="adminPending" style="margin-top:10px"></div>
+                </div>
+                <div class="admin-section">
+                    <h4>💉 BƠM TIỀN THÀNH VIÊN</h4>
+                    <input type="text" id="bomUser" placeholder="Tên tài khoản khách" class="input">
+                    <input type="number" id="bomAmt" placeholder="Số tiền cần bơm" class="input">
+                    <button class="btn" onclick="handleBom()">XÁC NHẬN BƠM</button>
+                </div>
+                <div class="admin-section">
+                    <h4>📦 QUẢN LÝ SẢN PHẨM</h4>
+                    <input type="text" id="adName" placeholder="Tên sản phẩm" class="input">
+                    <input type="number" id="adPrice" placeholder="Giá (0 = Free)" class="input">
+                    <input type="text" id="adLink" placeholder="Link tải" class="input">
+                    <button class="btn" onclick="adminAddP()">ĐĂNG SẢN PHẨM</button>
+                </div>
+            </div>
+
+            <div id="napPage" class="page" style="display:none">
+                <h3>🏦 NẠP TIỀN ATM / QR</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px">
+                    <button class="btn" onclick="genQR(10000)">10.000đ</button>
+                    <button class="btn" onclick="genQR(50000)">50.000đ</button>
+                    <button class="btn" onclick="genQR(100000)">100.000đ</button>
+                    <button class="btn" onclick="genQR(500000)">500.000đ</button>
+                </div>
+                <div id="qrBox" style="display:none; text-align:center; margin-top:20px">
+                    <img id="qrImg" style="width:200px; border:5px solid white; border-radius:10px">
+                    <p style="font-size:12px; margin-top:10px">STK: <b>7897895757</b> | Chủ TK: <b>LE THUAN TIEN</b></p>
+                    <p>Nội dung: <b id="qrMemo" style="color:var(--neon)"></b></p>
+                    <button class="btn" style="background:var(--green); color:black" onclick="confirmNap()">XÁC NHẬN ĐÃ CHUYỂN KHOẢN</button>
+                </div>
+            </div>
+
+            <div id="histPage" class="page" style="display:none">
+                <div style="display:flex; gap:10px; margin-bottom:15px">
+                    <button class="btn" style="flex:1; font-size:12px" onclick="filterHist('all')">TẤT CẢ</button>
+                    <button class="btn" style="flex:1; font-size:12px; background:none; border:1px solid #333" onclick="filterHist('trans')">GIAO DỊCH</button>
+                    <button class="btn" style="flex:1; font-size:12px; background:none; border:1px solid #333" onclick="filterHist('buy')">MUA HÀNG</button>
+                </div>
+                <div id="histList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        emailjs.init("cECRQ8sjUtcEhRd5s");
+        let currentUser = null; let currentOtp = null; let tempAmt = 0;
+
+        // Khởi tạo Admin mặc định
+        if(!localStorage.getItem('user_admin')) {
+            localStorage.setItem('user_admin', JSON.stringify({
+                pass: "Admin@112009", email: "admin@gmail.com", bal: 9999999, role: 'admin', phone: '07897895757', hist: []
+            }));
+        }
+
+        // --- HÀM HỆ THỐNG ---
+        function myMsg(t, b) { document.getElementById('mTitle').innerText=t; document.getElementById('mBody').innerText=b; document.getElementById('msgModal').style.display='block'; }
+        function closeModal(id) { document.getElementById(id).style.display='none'; }
+        function togglePass(id) { let x=document.getElementById(id); x.type=x.type==='password'?'text':'password'; }
+        function toggleAuth(id) { document.querySelectorAll('.auth-card').forEach(c=>c.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function openSidebar() { document.getElementById('sidebar').classList.add('active'); document.getElementById('overlay').style.display='block'; }
+        function closeSidebar() { document.getElementById('sidebar').classList.remove('active'); document.getElementById('overlay').style.display='none'; }
+
+        // --- BXH ---
+        function renderRanking() {
+            let allUsers = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+                if (key.startsWith('user_')) {
+                    let user = JSON.parse(localStorage.getItem(key));
+                    let totalNap = user.hist.reduce((sum, item) => {
+                        if (item.type === 'trans' && (item.msg.includes('Nạp') || item.msg.includes('bơm'))) return sum + item.amt;
+                        return sum;
+                    }, 0);
+                    if (totalNap > 0) allUsers.push({ name: key.replace('user_', ''), total: totalNap });
+                }
+            }
+            allUsers.sort((a, b) => b.total - a.total);
+            let rankHTML = '';
+            if (allUsers.length === 0) rankHTML = '<p style="font-size:12px; color:#888; text-align:center">Chưa có ai nạp tiền.</p>';
+            else {
+                allUsers.slice(0, 5).forEach((u, idx) => {
+                    rankHTML += `<div class="rank-item"><span>${idx + 1}. ${u.name}</span> <span class="rank-val">${u.total.toLocaleString()}đ</span></div>`;
+                });
+            }
+            document.getElementById('rankContainer').innerHTML = rankHTML;
+        }
+
+        // --- AUTH LOGIC ---
+        function handleRegister() {
+            let u=document.getElementById('rUser').value, e=document.getElementById('rEmail').value, p=document.getElementById('rPass').value;
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%]).{8,}$/;
+            if(!regex.test(p)) return myMsg("LỖI", "Mật khẩu yếu!");
+            if(localStorage.getItem('user_'+u)) return myMsg("LỖI", "Tài khoản đã tồn tại!");
+            localStorage.setItem('user_'+u, JSON.stringify({pass:p, email:e, bal:0, role:'member', phone:'', hist:[]}));
+            myMsg("THÀNH CÔNG", "Đã tạo tài khoản!"); toggleAuth('lForm');
+        }
+
+        function handleLogin() {
+            let u=document.getElementById('lUser').value, p=document.getElementById('lPass').value, rem=document.getElementById('lRem').checked;
+            let data = JSON.parse(localStorage.getItem('user_'+u));
+            if(data && data.pass === p) {
+                if(rem) localStorage.setItem('saved_user', u);
+                currentUser = u; document.getElementById('authBox').style.display='none'; document.getElementById('mainWeb').style.display='block';
+                if(data.role==='admin') document.getElementById('adminBtn').style.display='block';
+                updateUI(); renderProducts(); renderAdmin(); renderRanking();
+            } else myMsg("LỖI", "Sai thông tin!");
+        }
+
+        async function sendOTP() {
+            let u=document.getElementById('fUser').value, e=document.getElementById('fEmail').value;
+            let data = JSON.parse(localStorage.getItem('user_'+u));
+            if(!data || data.email !== e) return myMsg("LỖI", "Thông tin không khớp!");
+            currentOtp = Math.floor(100000 + Math.random() * 900000);
+            try {
+                await emailjs.send("service_ntb1cgg", "template_woqddoa", { to_email: e, otp_code: currentOtp, name: u });
+                myMsg("GỬI MÃ", "Đã gửi mã OTP!");
+                document.getElementById('fStep1').style.display='none'; document.getElementById('fStep2').style.display='block';
+            } catch(e) { myMsg("LỖI", "Lỗi gửi Email!"); }
+        }
+
+        function verifyForgot() {
+            if(document.getElementById('fOtp').value == currentOtp) {
+                let u=document.getElementById('fUser').value;
+                let data = JSON.parse(localStorage.getItem('user_'+u));
+                data.pass = document.getElementById('fNewPass').value;
+                localStorage.setItem('user_'+u, JSON.stringify(data));
+                myMsg("XONG", "Đã đổi mật khẩu!"); location.reload();
+            } else myMsg("LỖI", "Sai mã!");
+        }
+
+        // --- ADMIN LOGIC ---
+        function handleBom() {
+            let target = document.getElementById('bomUser').value, amt = parseInt(document.getElementById('bomAmt').value);
+            let data = JSON.parse(localStorage.getItem('user_'+target));
+            if(!data) return myMsg("LỖI", "Không tìm thấy khách!");
+            data.bal += amt;
+            data.hist.push({type:'trans', msg:'Được Admin bơm tiền', amt: amt, date: new Date().toLocaleString()});
+            localStorage.setItem('user_'+target, JSON.stringify(data));
+            myMsg("XONG", "Đã bơm tiền!");
+            if(target === currentUser) updateUI();
+            renderRanking();
+        }
+
+        let pendingList = JSON.parse(localStorage.getItem('db_pending')) || [];
+        function renderAdmin() {
+            let list = document.getElementById('adminPending'); list.innerHTML = '';
+            if(pendingList.length === 0) list.innerHTML = '<p style="font-size:12px; color:#888">Trống.</p>';
+            pendingList.forEach((p, idx) => {
+                list.innerHTML += `<div style="background:#111; padding:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center; margin-top:5px">
+                    <span style="font-size:11px">${p.user}: ${p.amt.toLocaleString()}đ</span>
+                    <button class="btn" style="width:auto; padding:5px 10px; margin:0; background:var(--green); color:black" onclick="approveNap(${idx})">DUYỆT</button>
+                </div>`;
+            });
+        }
+
+        function approveNap(idx) {
+            let p = pendingList[idx]; let data = JSON.parse(localStorage.getItem('user_'+p.user));
+            data.bal += p.amt;
+            data.hist.push({type:'trans', msg:'Nạp ATM thành công', amt: p.amt, date: new Date().toLocaleString()});
+            localStorage.setItem('user_'+p.user, JSON.stringify(data));
+            pendingList.splice(idx, 1); localStorage.setItem('db_pending', JSON.stringify(pendingList));
+            renderAdmin(); updateUI(); renderRanking();
+        }
+
+        function adminAddP() {
+            let n=document.getElementById('adName').value, pr=parseInt(document.getElementById('adPrice').value), l=document.getElementById('adLink').value;
+            let pList = JSON.parse(localStorage.getItem('db_p')) || [];
+            pList.push({name:n, price:pr, link:l, type: (pr>0?'paid':'free')});
+            localStorage.setItem('db_p', JSON.stringify(pList));
+            myMsg("XONG", "Đã thêm!"); renderProducts();
+        }
+
+        // --- NẠP & UI ---
+        function genQR(amt) {
+            tempAmt = amt; let memo = `NAP ${currentUser.toUpperCase()}`;
+            document.getElementById('qrImg').src = `https://img.vietqr.io/image/MB-7897895757-compact2.png?amount=${amt}&addInfo=${memo}`;
+            document.getElementById('qrMemo').innerText = memo; document.getElementById('qrBox').style.display='block';
+        }
+
+        function confirmNap() {
+            pendingList.push({user: currentUser, amt: tempAmt, date: new Date().toLocaleString()});
+            localStorage.setItem('db_pending', JSON.stringify(pendingList));
+            myMsg("GỬI DUYỆT", "Vui lòng chờ Admin duyệt!");
+            document.getElementById('qrBox').style.display='none'; renderAdmin();
+        }
+
+        function updateUI() {
+            if(!currentUser) return;
+            let data = JSON.parse(localStorage.getItem('user_'+currentUser));
+            document.getElementById('uNameTop').innerText = currentUser.toUpperCase();
+            document.getElementById('uBalTop').innerText = data.bal.toLocaleString();
+            document.getElementById('sdUser').innerText = currentUser;
+            document.getElementById('sdEmail').innerText = data.email;
+            document.getElementById('sdPhone').innerText = "SĐT: " + (data.phone || "Chưa có");
+            document.getElementById('prUser').innerText = currentUser;
+            document.getElementById('prBal').innerText = data.bal.toLocaleString() + 'đ';
+            document.getElementById('prRole').innerText = data.role==='admin'?'Quản trị viên':'Thành viên';
+            document.getElementById('prEmail').innerText = data.email;
+            document.getElementById('prPhone').innerText = data.phone || "Chưa có";
+        }
+
+        function renderProducts(type='paid', search='') {
+            let pList = JSON.parse(localStorage.getItem('db_p')) || [];
+            let grid = document.getElementById('productGrid'); grid.innerHTML = '';
+            pList.forEach((p, idx)=>{
+                if(p.type === type && p.name.toLowerCase().includes(search.toLowerCase())) {
+                    grid.innerHTML += `<div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:center; border:1px solid #333">
+                        <h4 style="font-size:12px">${p.name}</h4>
+                        <p style="color:var(--gold); font-weight:bold">${p.price>0?p.price.toLocaleString()+'đ':'FREE'}</p>
+                        <button class="btn" style="padding:5px; font-size:11px" onclick="buyP(${idx})">LẤY NGAY</button>
+                    </div>`;
+                }
+            });
+        }
+
+        function filterType(t) {
+            document.getElementById('btnP').style.background = (t==='paid'?'linear-gradient(45deg, var(--neon), #3a7bd5)':'none');
+            document.getElementById('btnF').style.background = (t==='free'?'linear-gradient(45deg, var(--neon), #3a7bd5)':'none');
+            renderProducts(t);
+        }
+
+        function searchProduct() { renderProducts('paid', document.getElementById('pSearch').value); }
+        function logout() { localStorage.removeItem('saved_user'); location.reload(); }
+        function showPage(id) { document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById(id).style.display='block'; closeSidebar(); }
+
+        window.onload = () => {
+            let saved = localStorage.getItem('saved_user');
+            if(saved) {
+                currentUser = saved; let data = JSON.parse(localStorage.getItem('user_'+saved));
+                document.getElementById('authBox').style.display='none'; document.getElementById('mainWeb').style.display='block';
+                if(data.role==='admin') document.getElementById('adminBtn').style.display='block';
+                updateUI(); renderProducts(); renderAdmin(); renderRanking();
+            }
+        }
+    </script>
+</body>
+</html>
