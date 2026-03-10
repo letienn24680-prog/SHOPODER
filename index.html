@@ -8,7 +8,7 @@
     <style>
         :root { --neon: #00d2ff; --pink: #ff3366; --bg: #020b16; --glass: rgba(10, 25, 47, 0.95); --gold: #ffd700; --green: #00ff88; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background: var(--bg); color: white; }
+        body { background: var(--bg); color: white; overflow-x: hidden; }
 
         /* THÔNG BÁO WEB */
         .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); }
@@ -16,12 +16,13 @@
         
         /* NAVBAR & SIDEBAR */
         nav { background: var(--glass); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; border-bottom: 2px solid var(--neon); position: fixed; top: 0; width: 100%; z-index: 1000; }
-        .main-container { padding-top: 90px; padding-bottom: 30px; padding-left: 15px; padding-right: 15px; }
+        .main-container { padding-top: 90px; padding-bottom: 30px; padding-left: 15px; padding-right: 15px; max-width: 800px; margin: 0 auto; }
 
         #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1500; background: rgba(0,0,0,0.6); }
         .sidebar { position: fixed; left: -300px; top: 0; width: 280px; height: 100%; background: #050f1a; border-right: 2px solid var(--neon); transition: 0.3s; z-index: 2000; padding: 60px 20px; }
         .sidebar.active { left: 0; }
-        .sd-item { padding: 15px; border-bottom: 1px solid #111; cursor: pointer; color: #ccc; display: block; text-decoration: none; }
+        .sd-item { padding: 15px; border-bottom: 1px solid #111; cursor: pointer; color: #ccc; display: block; text-decoration: none; font-size: 14px; }
+        .sd-item:hover { color: var(--neon); background: rgba(255,255,255,0.05); }
 
         /* Tên Shop Neon */
         .shop-name { text-align: center; color: var(--neon); margin-bottom: 25px; font-size: 32px; font-weight: 800; text-shadow: 0 0 15px var(--neon); letter-spacing: 2px; }
@@ -29,14 +30,15 @@
         /* COMPONENTS */
         .rank-box { background: white; border-radius: 15px; padding: 15px; border: 1px solid #ddd; margin-bottom: 20px; color: #333; }
         .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
-        .rank-val { background: #ff3366; color: white; padding: 3px 10px; border-radius: 5px; font-weight: bold; }
+        .rank-val { background: #ff3366; color: white; padding: 3px 10px; border-radius: 5px; font-weight: bold; font-size: 12px; }
 
         /* AUTH BOX */
         #authBox { display: flex; justify-content: center; align-items: center; min-height: 100vh; position: fixed; width: 100%; z-index: 8000; background: var(--bg); }
         .auth-card { width: 360px; padding: 30px; background: var(--glass); border: 2px solid var(--neon); border-radius: 20px; text-align: center; display: none; }
         .auth-card.active { display: block; }
         .input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid #333; color: white; border-radius: 8px; margin-bottom: 12px; outline: none; }
-        .btn { background: linear-gradient(45deg, var(--neon), #3a7bd5); border: none; padding: 12px; width: 100%; color: white; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+        .btn { background: linear-gradient(45deg, var(--neon), #3a7bd5); border: none; padding: 12px; width: 100%; color: white; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn:active { transform: scale(0.95); }
 
         /* ADMIN SECTION */
         .admin-section { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #333; }
@@ -48,7 +50,7 @@
         <div class="modal-content">
             <h3 id="mTitle" style="color:var(--neon)">HỆ THỐNG</h3>
             <p id="mBody" style="margin:20px 0; font-size: 14px;"></p>
-            <button class="btn" style="width: 80px;" onclick="closeModal('msgModal')">ĐÓNG</button>
+            <button class="btn" style="width: 100px;" onclick="closeModal('msgModal')">ĐÓNG</button>
         </div>
     </div>
 
@@ -148,17 +150,17 @@
                     <p>Chức vụ: <b id="prRole"></b></p>
                     <hr style="margin:15px 0; opacity:0.1">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
-                        <span>Gmail: <span id="prEmail"></span></span>
+                        <span style="font-size: 13px;">Gmail: <span id="prEmail"></span></span>
                         <div style="display:flex; gap:5px">
-                            <input type="text" id="upEmail" placeholder="Mới" style="width:70px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white">
-                            <button class="btn" style="width:auto; padding:5px 10px; margin:0" onclick="updateInfo('email')">SỬA</button>
+                            <input type="text" id="upEmail" placeholder="Mới" style="width:80px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white; font-size: 12px;">
+                            <button class="btn" style="width:auto; padding:5px 10px; margin:0; font-size: 12px;" onclick="updateInfo('email')">SỬA</button>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center">
-                        <span>SĐT: <span id="prPhone"></span></span>
+                        <span style="font-size: 13px;">SĐT: <span id="prPhone"></span></span>
                         <div style="display:flex; gap:5px">
-                            <input type="text" id="upPhone" placeholder="Mới" style="width:70px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white">
-                            <button class="btn" style="width:auto; padding:5px 10px; margin:0" onclick="updateInfo('phone')">SỬA</button>
+                            <input type="text" id="upPhone" placeholder="Mới" style="width:80px; padding:5px; border-radius:5px; background:#111; border:1px solid #333; color:white; font-size: 12px;">
+                            <button class="btn" style="width:auto; padding:5px 10px; margin:0; font-size: 12px;" onclick="updateInfo('phone')">SỬA</button>
                         </div>
                     </div>
                 </div>
@@ -230,8 +232,14 @@
         function toggleAuth(id) { document.querySelectorAll('.auth-card').forEach(c=>c.classList.remove('active')); document.getElementById(id).classList.add('active'); }
         function openSidebar() { document.getElementById('sidebar').classList.add('active'); document.getElementById('overlay').style.display='block'; }
         function closeSidebar() { document.getElementById('sidebar').classList.remove('active'); document.getElementById('overlay').style.display='none'; }
+        function showPage(id) { 
+            document.querySelectorAll('.page').forEach(p=>p.style.display='none'); 
+            document.getElementById(id).style.display='block'; 
+            if(id === 'histPage') filterHist('all');
+            closeSidebar(); 
+        }
 
-        // --- BXH ---
+        // --- BẢNG XẾP HẠNG ---
         function renderRanking() {
             let allUsers = [];
             for (let i = 0; i < localStorage.length; i++) {
@@ -299,6 +307,48 @@
             } else myMsg("LỖI", "Sai mã!");
         }
 
+        // --- MUA HÀNG ---
+        function buyP(idx) {
+            let pList = JSON.parse(localStorage.getItem('db_p')) || [];
+            let item = pList[idx];
+            let data = JSON.parse(localStorage.getItem('user_' + currentUser));
+
+            if (data.bal < item.price) return myMsg("THẤT BẠI", "Số dư không đủ!");
+
+            data.bal -= item.price;
+            data.hist.push({
+                type: 'buy', msg: `Mua: ${item.name}`, amt: item.price, link: item.link, date: new Date().toLocaleString()
+            });
+            localStorage.setItem('user_' + currentUser, JSON.stringify(data));
+            updateUI();
+            myMsg("THÀNH CÔNG", `Mã tải: ${item.link}`);
+        }
+
+        // --- LỊCH SỬ ---
+        function filterHist(type = 'all') {
+            let data = JSON.parse(localStorage.getItem('user_' + currentUser));
+            let list = document.getElementById('histList'); list.innerHTML = '';
+            let filtered = data.hist.filter(h => type === 'all' || h.type === type);
+            if (filtered.length === 0) return list.innerHTML = '<p style="text-align:center; color:#888; font-size:12px; margin-top:20px">Trống.</p>';
+            filtered.reverse().forEach(h => {
+                let color = h.type === 'trans' ? 'var(--green)' : 'var(--pink)';
+                list.innerHTML += `<div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:10px; margin-bottom:10px; border-left:4px solid ${color}">
+                    <div style="display:flex; justify-content:space-between; font-size:13px"><b>${h.msg}</b> <span style="color:${color}">${h.type==='trans'?'+':'-'}${h.amt.toLocaleString()}đ</span></div>
+                    <div style="font-size:11px; color:#888; margin-top:5px">${h.date} ${h.link ? `| <a href="${h.link}" style="color:var(--neon)">Link</a>` : ''}</div>
+                </div>`;
+            });
+        }
+
+        // --- CẬP NHẬT INFO ---
+        function updateInfo(field) {
+            let val = (field === 'email') ? document.getElementById('upEmail').value : document.getElementById('upPhone').value;
+            if(!val) return;
+            let data = JSON.parse(localStorage.getItem('user_' + currentUser));
+            if(field === 'email') data.email = val; else data.phone = val;
+            localStorage.setItem('user_' + currentUser, JSON.stringify(data));
+            updateUI(); myMsg("XONG", "Đã cập nhật!");
+        }
+
         // --- ADMIN LOGIC ---
         function handleBom() {
             let target = document.getElementById('bomUser').value, amt = parseInt(document.getElementById('bomAmt').value);
@@ -307,9 +357,7 @@
             data.bal += amt;
             data.hist.push({type:'trans', msg:'Được Admin bơm tiền', amt: amt, date: new Date().toLocaleString()});
             localStorage.setItem('user_'+target, JSON.stringify(data));
-            myMsg("XONG", "Đã bơm tiền!");
-            if(target === currentUser) updateUI();
-            renderRanking();
+            myMsg("XONG", "Đã bơm!"); if(target === currentUser) updateUI(); renderRanking();
         }
 
         let pendingList = JSON.parse(localStorage.getItem('db_pending')) || [];
@@ -386,13 +434,14 @@
 
         function filterType(t) {
             document.getElementById('btnP').style.background = (t==='paid'?'linear-gradient(45deg, var(--neon), #3a7bd5)':'none');
+            document.getElementById('btnP').style.border = (t==='paid'?'none':'1px solid var(--neon)');
             document.getElementById('btnF').style.background = (t==='free'?'linear-gradient(45deg, var(--neon), #3a7bd5)':'none');
+            document.getElementById('btnF').style.border = (t==='free'?'none':'1px solid var(--neon)');
             renderProducts(t);
         }
 
         function searchProduct() { renderProducts('paid', document.getElementById('pSearch').value); }
         function logout() { localStorage.removeItem('saved_user'); location.reload(); }
-        function showPage(id) { document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById(id).style.display='block'; closeSidebar(); }
 
         window.onload = () => {
             let saved = localStorage.getItem('saved_user');
